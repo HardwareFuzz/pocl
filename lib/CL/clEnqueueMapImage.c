@@ -147,11 +147,14 @@ CL_API_SUFFIX__VERSION_1_0
   mapping_info->slice_pitch = image->image_slice_pitch;
 
   size_t px = image->image_elem_size * image->image_channels;
+  size_t y_pitch = (image->type == CL_MEM_OBJECT_IMAGE1D_ARRAY)
+                       ? mapping_info->slice_pitch
+                       : mapping_info->row_pitch;
   size_t start_offset = origin[2] * mapping_info->slice_pitch
-                        + origin[1] * mapping_info->row_pitch + origin[0] * px;
+                        + origin[1] * y_pitch + origin[0] * px;
   size_t end_offset
       = px * (origin[0] + region[0] - 1)
-        + mapping_info->row_pitch * (origin[1] + region[1] - 1)
+        + y_pitch * (origin[1] + region[1] - 1)
         + mapping_info->slice_pitch * (origin[2] + region[2] - 1);
 
   mapping_info->offset = start_offset;

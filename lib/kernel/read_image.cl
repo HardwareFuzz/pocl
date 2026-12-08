@@ -437,8 +437,10 @@ pocl_read_pixel (global dev_image_t *img, int4 coord)
         }
     }
 
+  size_t y_pitch
+      = (img->_image_array_size > 0 && height == 0) ? slice_pitch : row_pitch;
   size_t base_index
-      = coord.x + (coord.y * row_pitch) + (coord.z * slice_pitch);
+      = coord.x + (coord.y * y_pitch) + (coord.z * slice_pitch);
 
   if ((channel_type == CLK_SIGNED_INT8) || (channel_type == CLK_SIGNED_INT16)
       || (channel_type == CLK_SIGNED_INT32))
