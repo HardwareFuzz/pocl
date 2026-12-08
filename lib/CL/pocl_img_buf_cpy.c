@@ -128,17 +128,21 @@ pocl_validate_rect_copy (cl_command_queue command_queue,
         CL_IMAGE_FORMAT_MISMATCH, "src and dst have different image channel order\n");
       POCL_RETURN_ERROR_ON((src->image_channel_data_type != dst->image_channel_data_type),
         CL_IMAGE_FORMAT_MISMATCH, "src and dst have different image channel data type\n");
-      POCL_RETURN_ERROR_ON (((dst->type == CL_MEM_OBJECT_IMAGE2D
-                              || src->type == CL_MEM_OBJECT_IMAGE1D_ARRAY)
+      POCL_RETURN_ERROR_ON (((src->type == CL_MEM_OBJECT_IMAGE2D
+                              || dst->type == CL_MEM_OBJECT_IMAGE2D
+                              || src->type == CL_MEM_OBJECT_IMAGE1D_ARRAY
+                              || dst->type == CL_MEM_OBJECT_IMAGE1D_ARRAY)
                              && region[2] != 1),
                             CL_INVALID_VALUE,
-                            "for any 2D image copy, region[2] must be 1\n");
+                            "for any 2D image or 1D image array copy, region[2] must be 1\n");
       POCL_RETURN_ERROR_ON (
-        ((dst->type == CL_MEM_OBJECT_IMAGE1D
-          || src->type == CL_MEM_OBJECT_IMAGE1D_BUFFER)
+        ((src->type == CL_MEM_OBJECT_IMAGE1D
+          || dst->type == CL_MEM_OBJECT_IMAGE1D
+          || src->type == CL_MEM_OBJECT_IMAGE1D_BUFFER
+          || dst->type == CL_MEM_OBJECT_IMAGE1D_BUFFER)
          && (region[2] != 1 || region[1] != 1)),
         CL_INVALID_VALUE,
-        "for any 1D image copy, region[2] and region[1] must be 1\n");
+        "for any 1D image or 1D image buffer copy, region[2] and region[1] must be 1\n");
    }
 
   /* Images need to recompute the regions in bytes for checking */
