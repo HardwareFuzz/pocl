@@ -1629,8 +1629,8 @@ EXPORT CONST float xrintf(float d) {
 }
 
 EXPORT CONST Sleef_float2 xmodff(float x) {
-  float fr = x - (int32_t)x;
-  fr = fabsfk(x) > (float)(1LL << 23) ? 0 : fr;
+  if (xisnanf(x)) { Sleef_float2 ret = { x, x }; return ret; }
+  float fr = fabsfk(x) >= (float)(1LL << 23) ? 0 : (x - (int32_t)x);
   Sleef_float2 ret = { copysignfk(fr, x), copysignfk(x - fr, x) };
   return ret;
 }

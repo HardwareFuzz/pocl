@@ -2137,9 +2137,12 @@ EXPORT CONST double xfmod(double x, double y) {
 
 
 EXPORT CONST Sleef_double2 xmodf(double x) {
-  double fr = x - (double)(1LL << 31) * (int32_t)(x * (1.0 / (1LL << 31)));
-  fr = fr - (int32_t)fr;
-  fr = fabsk(x) >= (double)(1LL << 52) ? 0 : fr;
+  if (xisnan(x)) { Sleef_double2 ret = { x, x }; return ret; }
+  double fr = 0;
+  if (fabsk(x) < (double)(1LL << 52)) {
+    fr = x - (double)(1LL << 31) * (int32_t)(x * (1.0 / (1LL << 31)));
+    fr = fr - (int32_t)fr;
+  }
   Sleef_double2 ret = { copysignk(fr, x), copysignk(x - fr, x) };
   return ret;
 }

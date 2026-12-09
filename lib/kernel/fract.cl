@@ -45,6 +45,7 @@ DEFINE_EXPR_V_VPV (fract, ({
                      fl = select ((vtype)fl, (vtype)a, (itype)isinf (a));
                      *b = fl;
                      vtype ret = fmin (a - floor (a), (vtype)FRACT_LIMIT(stype));
-                     ret = select ((vtype)ret, (vtype)0.0, (itype)isinf (a));
+                     ret = select ((vtype)ret, copysign ((vtype)0.0, a),
+                                   (itype)isinf (a) | (itype)(a == (vtype)0.0));
                      select ((vtype)ret, (vtype) (NAN), (itype)isnan (a));
                    }))

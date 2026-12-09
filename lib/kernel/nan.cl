@@ -36,14 +36,12 @@ DEFINE_EXPR_V_U(nan,
                   sutype mant_dig =
                     TYPED_CONST(sutype,
                                 HALF_MANT_DIG, FLT_MANT_DIG, DBL_MANT_DIG) - 1;
-                  // mask for the mantissa
-                  sutype nan_mant_mask = (1 << mant_dig) - 1;
-                  // mask out bits that can't be stored in the mantissa
-                  // this also ensures the sign bit is zero,
-                  // i.e. that the nan is quiet
-                  nancode &= nan_mant_mask;
-                  // ensure the nancode is not zero
-                  nancode = nancode ? nancode : (sutype)1;
+                  // mask for the mantissa (use sutype to avoid 32-bit shift overflow for double)
+                  sutype nan_mant_mask = ((sutype)1 << mant_dig) - 1;
+                  // quiet-NaN bit is the MSB of the trailing significand (IEEE 754-2008)
+                  sutype qnan_bit = (sutype)1 << (mant_dig - 1);
+                  // mask out bits that can't be stored in the mantissa and set the qNaN bit
+                  nancode = (nancode & nan_mant_mask) | qnan_bit;
                   // create the exponent
                   sutype nan_exp =
                     TYPED_CONST(sutype,

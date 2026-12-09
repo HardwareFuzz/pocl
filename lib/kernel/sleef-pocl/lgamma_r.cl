@@ -1,12 +1,20 @@
 #include "sleef_cl.h"
 
+/* OpenCL C 3.0 Section 7.5.1: lgamma_r(x, signp) returns 0 in *signp when x is
+   zero (+0.0 or -0.0) or a negative integer. */
+#define POCL_LGAMMA_R_SIGN_SCALAR(x, sy)                                      \
+  ((isfinite (x) && (x) <= 0 && trunc (x) == (x)) ? 0 : convert_int (sy))
+#define POCL_LGAMMA_R_SIGN_VEC(N, x, sy)                                      \
+  select (convert_int##N (sy), (int##N)0,                                     \
+          convert_int##N (isfinite (x) & ((x) <= 0) & (trunc (x) == (x))))
+
 _CL_OVERLOADABLE
 float
 _cl_lgamma_r (float x, global int *iptr)
 {
   Sleef_float2 temp;
   temp = Sleef_lgamma_rf_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -41,7 +49,7 @@ _cl_lgamma_r (float4 x, global int4 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE)
   Sleef_float4_2 temp;
   temp = Sleef_lgamma_rf4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -62,7 +70,7 @@ _cl_lgamma_r (float8 x, global int8 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE)
   Sleef_float8_2 temp;
   temp = Sleef_lgamma_rf8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 
@@ -83,7 +91,7 @@ _cl_lgamma_r (float16 x, global int16 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE)
   Sleef_float16_2 temp;
   temp = Sleef_lgamma_rf16_u10(x);
-  *iptr = convert_int16(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (16, x, temp.y);
   return temp.x;
 #else
 
@@ -105,7 +113,7 @@ _cl_lgamma_r (double x, global int *iptr)
 {
   Sleef_double2 temp;
   temp = Sleef_lgamma_r_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -140,7 +148,7 @@ _cl_lgamma_r (double2 x, global int2 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double2_2 temp;
   temp = Sleef_lgamma_rd2_u10(x);
-  *iptr = convert_int2(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (2, x, temp.y);
   return temp.x;
 #else
 
@@ -161,7 +169,7 @@ _cl_lgamma_r (double4 x, global int4 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double4_2 temp;
   temp = Sleef_lgamma_rd4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -182,7 +190,7 @@ _cl_lgamma_r (double8 x, global int8 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double8_2 temp;
   temp = Sleef_lgamma_rd8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 
@@ -210,7 +218,7 @@ _cl_lgamma_r (float x, local int *iptr)
 {
   Sleef_float2 temp;
   temp = Sleef_lgamma_rf_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -245,7 +253,7 @@ _cl_lgamma_r (float4 x, local int4 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE)
   Sleef_float4_2 temp;
   temp = Sleef_lgamma_rf4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -266,7 +274,7 @@ _cl_lgamma_r (float8 x, local int8 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE)
   Sleef_float8_2 temp;
   temp = Sleef_lgamma_rf8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 
@@ -287,7 +295,7 @@ _cl_lgamma_r (float16 x, local int16 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE)
   Sleef_float16_2 temp;
   temp = Sleef_lgamma_rf16_u10(x);
-  *iptr = convert_int16(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (16, x, temp.y);
   return temp.x;
 #else
 
@@ -309,7 +317,7 @@ _cl_lgamma_r (double x, local int *iptr)
 {
   Sleef_double2 temp;
   temp = Sleef_lgamma_r_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -344,7 +352,7 @@ _cl_lgamma_r (double2 x, local int2 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double2_2 temp;
   temp = Sleef_lgamma_rd2_u10(x);
-  *iptr = convert_int2(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (2, x, temp.y);
   return temp.x;
 #else
 
@@ -365,7 +373,7 @@ _cl_lgamma_r (double4 x, local int4 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double4_2 temp;
   temp = Sleef_lgamma_rd4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -386,7 +394,7 @@ _cl_lgamma_r (double8 x, local int8 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double8_2 temp;
   temp = Sleef_lgamma_rd8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 
@@ -415,7 +423,7 @@ _cl_lgamma_r (float x, private int *iptr)
 {
   Sleef_float2 temp;
   temp = Sleef_lgamma_rf_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -450,7 +458,7 @@ _cl_lgamma_r (float4 x, private int4 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE)
   Sleef_float4_2 temp;
   temp = Sleef_lgamma_rf4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -471,7 +479,7 @@ _cl_lgamma_r (float8 x, private int8 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE)
   Sleef_float8_2 temp;
   temp = Sleef_lgamma_rf8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 
@@ -492,7 +500,7 @@ _cl_lgamma_r (float16 x, private int16 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE)
   Sleef_float16_2 temp;
   temp = Sleef_lgamma_rf16_u10(x);
-  *iptr = convert_int16(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (16, x, temp.y);
   return temp.x;
 #else
 
@@ -514,7 +522,7 @@ _cl_lgamma_r (double x, private int *iptr)
 {
   Sleef_double2 temp;
   temp = Sleef_lgamma_r_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -549,7 +557,7 @@ _cl_lgamma_r (double2 x, private int2 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double2_2 temp;
   temp = Sleef_lgamma_rd2_u10(x);
-  *iptr = convert_int2(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (2, x, temp.y);
   return temp.x;
 #else
 
@@ -570,7 +578,7 @@ _cl_lgamma_r (double4 x, private int4 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double4_2 temp;
   temp = Sleef_lgamma_rd4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -591,7 +599,7 @@ _cl_lgamma_r (double8 x, private int8 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double8_2 temp;
   temp = Sleef_lgamma_rd8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 
@@ -620,7 +628,7 @@ _cl_lgamma_r (float x, generic int *iptr)
 {
   Sleef_float2 temp;
   temp = Sleef_lgamma_rf_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -655,7 +663,7 @@ _cl_lgamma_r (float4 x, generic int4 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE)
   Sleef_float4_2 temp;
   temp = Sleef_lgamma_rf4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -676,7 +684,7 @@ _cl_lgamma_r (float8 x, generic int8 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE)
   Sleef_float8_2 temp;
   temp = Sleef_lgamma_rf8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 
@@ -697,7 +705,7 @@ _cl_lgamma_r (float16 x, generic int16 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE)
   Sleef_float16_2 temp;
   temp = Sleef_lgamma_rf16_u10(x);
-  *iptr = convert_int16(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (16, x, temp.y);
   return temp.x;
 #else
 
@@ -719,7 +727,7 @@ _cl_lgamma_r (double x, generic int *iptr)
 {
   Sleef_double2 temp;
   temp = Sleef_lgamma_r_u10(x);
-  *iptr = convert_int(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_SCALAR (x, temp.y);
   return temp.x;
 }
 
@@ -754,7 +762,7 @@ _cl_lgamma_r (double2 x, generic int2 *iptr)
 #if defined(SLEEF_VEC_128_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double2_2 temp;
   temp = Sleef_lgamma_rd2_u10(x);
-  *iptr = convert_int2(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (2, x, temp.y);
   return temp.x;
 #else
 
@@ -775,7 +783,7 @@ _cl_lgamma_r (double4 x, generic int4 *iptr)
 #if defined(SLEEF_VEC_256_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double4_2 temp;
   temp = Sleef_lgamma_rd4_u10(x);
-  *iptr = convert_int4(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (4, x, temp.y);
   return temp.x;
 #else
 
@@ -796,7 +804,7 @@ _cl_lgamma_r (double8 x, generic int8 *iptr)
 #if defined(SLEEF_VEC_512_AVAILABLE) && defined(SLEEF_DOUBLE_VEC_AVAILABLE)
   Sleef_double8_2 temp;
   temp = Sleef_lgamma_rd8_u10(x);
-  *iptr = convert_int8(temp.y);
+  *iptr = POCL_LGAMMA_R_SIGN_VEC (8, x, temp.y);
   return temp.x;
 #else
 

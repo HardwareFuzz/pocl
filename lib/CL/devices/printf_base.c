@@ -430,19 +430,18 @@ __pocl_printf_puts_ljust (param_t *p,
                           int max_width)
 {
   char c;
-  unsigned written = 0;
+  unsigned strleng = 0, written = 0;
   unsigned max_width_u = max_width >= 0 ? (unsigned)max_width : UINT_MAX;
 
-  while ((c = *string++))
+  while (strleng < max_width_u && (c = *string++))
     {
-      if (written < max_width_u)
-        __pocl_printf_putcf (p, c);
+      __pocl_printf_putcf (p, c);
+      ++strleng;
       ++written;
     }
   while (written < width)
     {
-      if (written < max_width_u)
-        __pocl_printf_putcf (p, ' ');
+      __pocl_printf_putcf (p, ' ');
       ++written;
     }
   return written;
@@ -459,20 +458,19 @@ __pocl_printf_puts_rjust (param_t *p,
   unsigned max_width_u = max_width >= 0 ? (unsigned)max_width : UINT_MAX;
 
   const char *tmp = string;
-  while ((c = *tmp++))
+  while (strleng < max_width_u && *tmp++)
     ++strleng;
 
   for (i = strleng; i < width; ++i)
     {
-      if (written < max_width_u)
-        __pocl_printf_putcf (p, ' ');
+      __pocl_printf_putcf (p, ' ');
       ++written;
     }
 
-  while ((c = *string++))
+  for (i = 0; i < strleng; ++i)
     {
-      if (written < max_width_u)
-        __pocl_printf_putcf (p, c);
+      c = *string++;
+      __pocl_printf_putcf (p, c);
       ++written;
     }
   return written;

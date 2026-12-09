@@ -368,13 +368,13 @@ get_image_array_offset_float (global dev_image_t *img, int4 uvw_after_rint,
     {
       if (img->_height > 0)
         {
-          res.z = clamp (convert_int (rint (array_coord.z)), 0,
+          res.z = clamp (convert_int_sat (rint (array_coord.z)), 0,
                          (img->_image_array_size - 1));
           res.w = 0;
         }
       else
         {
-          res.y = clamp (convert_int (rint (array_coord.y)), 0,
+          res.y = clamp (convert_int_sat (rint (array_coord.y)), 0,
                          (img->_image_array_size - 1));
           res.z = 0;
           res.w = 0;
@@ -437,8 +437,10 @@ pocl_read_pixel (global dev_image_t *img, int4 coord)
         }
     }
 
+  size_t y_pitch
+      = (img->_image_array_size > 0 && height == 0) ? slice_pitch : row_pitch;
   size_t base_index
-      = coord.x + (coord.y * row_pitch) + (coord.z * slice_pitch);
+      = coord.x + (coord.y * y_pitch) + (coord.z * slice_pitch);
 
   if ((channel_type == CLK_SIGNED_INT8) || (channel_type == CLK_SIGNED_INT16)
       || (channel_type == CLK_SIGNED_INT32))
@@ -1332,7 +1334,7 @@ nonrepeat_filter (global dev_image_t *img, float4 orig_coord,
   if (samp & CLK_FILTER_NEAREST)
     {
       int4 final_coord
-          = pocl_address_mode (img, convert_int4 (floor (coord)), samp);
+          = pocl_address_mode (img, convert_int4_sat (floor (coord)), samp);
       int4 array_coord = get_image_array_offset_float (img, final_coord, coord);
       return pocl_read_pixel (img, array_coord);
     }
@@ -1340,8 +1342,8 @@ nonrepeat_filter (global dev_image_t *img, float4 orig_coord,
     {
       float4 r0 = floor (coord - (float4) (0.5f)); // ijk0, address mod
       float4 r1 = r0 + (float4) (1.0f);            // ijk1, address mod
-      int4 ijk0 = pocl_address_mode (img, convert_int4 (r0), samp);
-      int4 ijk1 = pocl_address_mode (img, convert_int4 (r1), samp);
+      int4 ijk0 = pocl_address_mode (img, convert_int4_sat (r0), samp);
+      int4 ijk1 = pocl_address_mode (img, convert_int4_sat (r1), samp);
       float4 unused;
       float4 abc = fract ((coord - (float4) (0.5f)), &unused);
       float4 one_m = (float4) (1.0f) - abc;
@@ -1356,7 +1358,7 @@ nonrepeat_filter (global dev_image_t *img, float4 orig_coord,
       else if (img->_height != 0)
         {
           if (img->_image_array_size > 0)
-            a_index = clamp (convert_int (rint (coord.z)), 0,
+            a_index = clamp (convert_int_sat (rint (coord.z)), 0,
                              (int)(img->_image_array_size - 1));
           res = read_pixel_linear_2d (
               abc, one_m, ijk0, ijk1, a_index, img->_width, img->_height,
@@ -1366,7 +1368,7 @@ nonrepeat_filter (global dev_image_t *img, float4 orig_coord,
       else
         {
           if (img->_image_array_size > 0)
-            a_index = clamp (convert_int (rint (coord.y)), 0,
+            a_index = clamp (convert_int_sat (rint (coord.y)), 0,
                              (int)(img->_image_array_size - 1));
           res = read_pixel_linear_1d (
               abc, one_m, ijk0.x, ijk1.x, a_index, img->_width, slice_pitch,

@@ -86,6 +86,7 @@ _CL_OVERLOADABLE vtype tanh(vtype x)
     z = (y > large_threshold2) ? retval_threshold2 : z;
     z = (y > large_threshold3) ? retval_threshold3 : z;
 #endif
+    z = (y > (vtype)0x1.205966p+3f) ? (vtype)1.0f : z;
     z = as_vtype(xs | as_utype(z));
 
     return z;

@@ -373,29 +373,45 @@ convert_ushort_sat (cl_float x)
 static cl_char
 convert_char_sat_rte (cl_float x)
 {
-  cl_int y = (cl_int)rintf (x);
-  return (cl_char)max (CL_CHAR_MIN, min (y, CL_CHAR_MAX));
+  if (isnan (x))
+    return 0;
+  if (x <= (cl_float)CL_CHAR_MIN)
+    return CL_CHAR_MIN;
+  if (x >= (cl_float)CL_CHAR_MAX)
+    return CL_CHAR_MAX;
+  return (cl_char)rintf (x);
 }
 
 static cl_short
 convert_short_sat_rte (cl_float x)
 {
-  cl_int y = (cl_int)rintf (x);
-  return (cl_short)max (CL_SHRT_MIN, min (y, CL_SHRT_MAX));
+  if (isnan (x))
+    return 0;
+  if (x <= (cl_float)CL_SHRT_MIN)
+    return CL_SHRT_MIN;
+  if (x >= (cl_float)CL_SHRT_MAX)
+    return CL_SHRT_MAX;
+  return (cl_short)rintf (x);
 }
 
 static cl_uchar
 convert_uchar_sat_rte (cl_float x)
 {
-  cl_long y = (cl_long)rintf (x);
-  return (cl_uchar)max (0, min (y, CL_UCHAR_MAX));
+  if (isnan (x) || x <= 0.0f)
+    return 0;
+  if (x >= (cl_float)CL_UCHAR_MAX)
+    return CL_UCHAR_MAX;
+  return (cl_uchar)rintf (x);
 }
 
 static cl_ushort
 convert_ushort_sat_rte (cl_float x)
 {
-  cl_long y = (cl_long)rintf (x);
-  return (cl_ushort)max (0, min (y, CL_USHRT_MAX));
+  if (isnan (x) || x <= 0.0f)
+    return 0;
+  if (x >= (cl_float)CL_USHRT_MAX)
+    return CL_USHRT_MAX;
+  return (cl_ushort)rintf (x);
 }
 
 static cl_char2
